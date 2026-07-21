@@ -1,0 +1,82 @@
+<div class="home-container">
+  <div class="hero">
+    <h1>SolarBeatingBESS</h1>
+    <p class="subtitle">Three models. One mission. Make electricity cheaper than solar — without installing a single panel.</p>
+  </div>
+
+  <div class="model-grid">
+
+    <!-- SUPPLY MODEL -->
+    <mat-card class="model-card" routerLink="/supply">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="icon-supply">analytics</mat-icon>
+        <mat-card-title>Supply-Side Model</mat-card-title>
+        <mat-card-subtitle>Pricing Engine & Scenario Analysis</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <p>The full BESS pricing engine — NPV computation, breakeven price finder, 108-scenario matrix, and interactive sensitivity waterfall. Designed for analysts and investors.</p>
+        <ul>
+          <li><strong>NPV Calculator</strong> — per-customer and portfolio-level net present value</li>
+          <li><strong>Breakeven Discovery</strong> — binary search finds the exact price where NPV hits zero</li>
+          <li><strong>Scenario Runner</strong> — 3 tiers × 4 commitments × 3 discount rates × 3 pricing strategies</li>
+          <li><strong>Sensitivity Analysis</strong> — interactive bar chart: utilization, PPA price, BESS CapEx, CAC, ancillary revenue</li>
+          <li><strong>Cash Flow Viewer</strong> — year-by-year breakdown with chart and table</li>
+        </ul>
+        <div class="param-note">
+          <strong>29 adjustable parameters</strong> — RPI, BESS CapEx/OpEx, degradation rates, PPA price, loan terms, overage margins, platform costs, and more.
+        </div>
+      </mat-card-content>
+      <mat-card-actions align="end">
+        <button mat-raised-button color="primary" routerLink="/supply">Open Supply Model</button>
+      </mat-card-actions>
+    </mat-card>
+
+    <!-- CONSUMER MODEL -->
+    <mat-card class="model-card" routerLink="/consumer">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="icon-consumer">storefront</mat-icon>
+        <mat-card-title>Consumer Plan Calculator</mat-card-title>
+        <mat-card-subtitle>Customer-Facing Product Pricing</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <p>What the customer sees. Pick a tier, choose a duration, toggle Break vs Non-Break — get instant pricing with down payment, monthly instalment, and break settlement values.</p>
+        <ul>
+          <li><strong>Three Tiers</strong> — Small (2,500 kWh), Standard (4,500 kWh), Large (8,100 kWh)</li>
+          <li><strong>Five Durations</strong> — 5, 10, 15, 20, 25 years</li>
+          <li><strong>Break Plans</strong> — exit every 5 years with partial down payment return. Monthly payments stop.</li>
+          <li><strong>Non-Break Plans</strong> — lower monthly cost for customers committed to the full term</li>
+          <li><strong>Featured Plans Table</strong> — 7 recommended plans at a glance</li>
+        </ul>
+        <div class="param-note">
+          <strong>Funding:</strong> 65% bank asset-backed loan (7.5%) + 35% investor equity. Loan service baked into monthly payment.
+        </div>
+      </mat-card-content>
+      <mat-card-actions align="end">
+        <button mat-raised-button color="primary" routerLink="/consumer">Open Consumer Plans</button>
+      </mat-card-actions>
+    </mat-card>
+
+    <!-- COMPARE MODEL -->
+    <mat-card class="model-card" routerLink="/compare">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="icon-compare">compare_arrows</mat-icon>
+        <mat-card-title>Solar Comparison Engine</mat-card-title>
+        <mat-card-subtitle>Three-Way Customer Pitch Tool</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <p>The sales tool. Enter annual kWh usage — see a data-backed three-way comparison: staying on standard tariff vs installing rooftop solar vs our BESS annuity.</p>
+        <ul>
+          <li><strong>Industry-Validated Solar Benchmarks</strong> — 900 kWh/kWp generation, £1,400/kWp system cost, 65% self-consumption, inverter+battery replacements included</li>
+          <li><strong>Real Solar Costs</strong> — shows hardware, replacements, grid import, and SEG export income over 25 years</li>
+          <li><strong>Auto-Tier Recommendation</strong> — selects the right plan tier and duration from your usage</li>
+          <li><strong>Verdict Banner</strong> — "You save £X vs solar. You save £Y vs standard tariff."</li>
+          <li><strong>Data Source Transparency</strong> — expandable list of all industry sources (BEIS, MCS, Ofgem, NREL)</li>
+        </ul>
+      </mat-card-content>
+      <mat-card-actions align="end">
+        <button mat-raised-button color="primary" routerLink="/compare">Open Comparison Engine</button>
+      </mat-card-actions>
+    </mat-card>
+
+  </div>
+</div>

@@ -1,0 +1,28 @@
+.nav-bar {
+  background: #14161f !important;
+  border-bottom: 1px solid #2a2d3a;
+  padding: 0 16px;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.brand {
+  font-size: 18px;
+  font-weight: 700;
+  color: #00c853;
+  cursor: pointer;
+  letter-spacing: -0.5px;
+}
+.spacer { flex: 1 1 auto; }
+.nav-bar button {
+  color: #8b8fa3;
+  font-size: 13px;
+  text-transform: none;
+}
+.nav-bar button mat-icon {
+  font-size: 18px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.active-link { color: #00c853 !important; background: rgba(0,200,83,0.08); }

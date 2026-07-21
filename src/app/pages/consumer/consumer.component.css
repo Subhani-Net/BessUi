@@ -1,0 +1,5 @@
+.app-container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+.header-card { background: #1a1c26; border: 1px solid #2a2d3a; padding: 16px 24px; margin-bottom: 16px; }
+.header-card h1 { margin: 0 0 4px; color: #e4e6eb; font-size: 24px; }
+.header-card p { margin: 0; color: #8b8fa3; }
+.data-table .positive { color: #00c853; font-weight: 600; }

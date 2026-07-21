@@ -1,0 +1,82 @@
+<div class="app-container">
+  <mat-card class="header-card">
+    <h1>Consumer Plan Calculator</h1>
+    <p>Down payment + fixed monthly | Free power for the plan duration | Break at every 5 years</p>
+  </mat-card>
+
+  <div class="consumer-selector" style="padding: 16px; background: #1a1c26; border-radius: 8px; margin-bottom: 16px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center;">
+    <div class="chip-group" style="display:flex;align-items:center;gap:8px;">
+      <label style="color:#8b8fa3;font-size:13px;">Tier:</label>
+      <mat-chip-listbox>
+        <mat-chip-option *ngFor="let t of tiers" [selected]="consumerRequest.tier === t" (click)="setTier(t)">{{t}}</mat-chip-option>
+      </mat-chip-listbox>
+    </div>
+    <div class="chip-group" style="display:flex;align-items:center;gap:8px;">
+      <label style="color:#8b8fa3;font-size:13px;">Duration:</label>
+      <mat-chip-listbox>
+        <mat-chip-option *ngFor="let d of durations" [selected]="consumerRequest.duration === d" (click)="setDuration(d)">{{d}} Years</mat-chip-option>
+      </mat-chip-listbox>
+    </div>
+    <div class="chip-group" style="display:flex;align-items:center;gap:8px;">
+      <label style="color:#8b8fa3;font-size:13px;">Type:</label>
+      <mat-chip-listbox>
+        <mat-chip-option [selected]="consumerRequest.breakPlan" (click)="toggleBreak()">Break Plan (5yr windows)</mat-chip-option>
+      </mat-chip-listbox>
+    </div>
+  </div>
+
+  <div class="consumer-result" *ngIf="consumerResult" style="background:#1a1c26;border-radius:8px;padding:20px;margin-bottom:16px;">
+    <div class="consumer-price" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;">
+      <div class="price-block" style="background:#14161f;border-radius:8px;padding:14px 12px;text-align:center;">
+        <span class="price-label" style="display:block;color:#8b8fa3;font-size:12px;margin-bottom:4px;">Down Payment</span>
+        <span class="price-value" style="display:block;color:#e4e6eb;font-size:22px;font-weight:700;">GBP {{consumerResult.downPayment|number:'1.0-0'}}</span>
+      </div>
+      <div class="price-block" style="background:#14161f;border-radius:8px;padding:14px 12px;text-align:center;">
+        <span class="price-label" style="display:block;color:#8b8fa3;font-size:12px;margin-bottom:4px;">Monthly Payment</span>
+        <span class="price-value" style="display:block;color:#e4e6eb;font-size:22px;font-weight:700;">GBP {{consumerResult.monthlyPayment|number:'1.0-0'}}<small style="font-size:13px;color:#8b8fa3;font-weight:400;">/month</small></span>
+      </div>
+      <div class="price-block" style="background:#14161f;border-radius:8px;padding:14px 12px;text-align:center;">
+        <span class="price-label" style="display:block;color:#8b8fa3;font-size:12px;margin-bottom:4px;">Total Plan Cost</span>
+        <span class="price-value" style="display:block;color:#e4e6eb;font-size:22px;font-weight:700;">GBP {{consumerResult.totalPlanCost|number:'1.0-0'}}</span>
+      </div>
+      <div class="price-block highlight" style="background:#14161f;border:1px solid #00c853;border-radius:8px;padding:14px 12px;text-align:center;">
+        <span class="price-label" style="display:block;color:#8b8fa3;font-size:12px;margin-bottom:4px;">You Save Each Month</span>
+        <span class="price-value" style="display:block;color:#00c853;font-size:22px;font-weight:700;">GBP {{consumerResult.monthlySaving|number:'1.0-0'}}</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+      <div style="padding:8px 12px;background:#14161f;border-radius:6px;"><span style="color:#8b8fa3;font-size:11px;">Free Allocation</span><span style="display:block;color:#e4e6eb;font-size:14px;font-weight:500;">{{consumerResult.allocationKwh|number:'1.0-0'}} kWh/yr ({{consumerResult.actualUseKwh|number:'1.0-0'}} eff.)</span></div>
+      <div style="padding:8px 12px;background:#14161f;border-radius:6px;"><span style="color:#8b8fa3;font-size:11px;">Effective Rate</span><span style="display:block;color:#e4e6eb;font-size:14px;font-weight:500;">{{consumerResult.effectivePencePerKwh|number:'1.1-1'}}p/kWh</span></div>
+      <div style="padding:8px 12px;background:#14161f;border-radius:6px;"><span style="color:#8b8fa3;font-size:11px;">Standard Tariff</span><span style="display:block;color:#e4e6eb;font-size:14px;font-weight:500;">GBP {{consumerResult.standardTariffMonthly|number:'1.0-0'}}/month (22p)</span></div>
+    </div>
+  </div>
+
+  <div class="break-section" *ngIf="consumerResult?.breakSettlements?.length" style="margin:16px 0;">
+    <h4 style="color:#e4e6eb;margin:0 0 8px 0;">Break Settlement (If You Leave Early)</h4>
+    <table mat-table [dataSource]="consumerResult.breakSettlements" class="data-table" style="width:100%;">
+      <ng-container matColumnDef="breakYear"><th mat-header-cell *matHeaderCellDef>Leave At</th><td mat-cell *matCellDef="let b">Year {{b.breakYear}}</td></ng-container>
+      <ng-container matColumnDef="returnAmount"><th mat-header-cell *matHeaderCellDef>Returned</th><td mat-cell *matCellDef="let b" class="positive">GBP {{b.returnAmount|number:'1.0-0'}}</td></ng-container>
+      <ng-container matColumnDef="totalPaid"><th mat-header-cell *matHeaderCellDef>Paid So Far</th><td mat-cell *matCellDef="let b">GBP {{b.totalPaidSoFar|number:'1.0-0'}}</td></ng-container>
+      <ng-container matColumnDef="powerValue"><th mat-header-cell *matHeaderCellDef>Free Power Value</th><td mat-cell *matCellDef="let b" class="positive">GBP {{b.freePowerValue|number:'1.0-0'}}</td></ng-container>
+      <ng-container matColumnDef="netPosition"><th mat-header-cell *matHeaderCellDef>You Are Ahead By</th><td mat-cell *matCellDef="let b" class="positive">+GBP {{b.customerNetPosition|number:'1.0-0'}}</td></ng-container>
+      <tr mat-header-row *matHeaderRowDef="breakCols; sticky: true"></tr>
+      <tr mat-row *matRowDef="let row; columns: breakCols;"></tr>
+    </table>
+    <p style="color:#8b8fa3;font-size:12px;margin-top:8px;font-style:italic;">Monthly payments stop. Down payment partially returned. You never lose money at a defined break point.</p>
+  </div>
+
+  <h4 style="margin:24px 0 8px;color:#e4e6eb;">Full Plan Menu</h4>
+  <table mat-table [dataSource]="featuredPlans" class="data-table" style="width:100%;">
+    <ng-container matColumnDef="tier"><th mat-header-cell *matHeaderCellDef>Tier</th><td mat-cell *matCellDef="let p">{{p.tier}}</td></ng-container>
+    <ng-container matColumnDef="duration"><th mat-header-cell *matHeaderCellDef>Years</th><td mat-cell *matCellDef="let p">{{p.duration}}</td></ng-container>
+    <ng-container matColumnDef="break"><th mat-header-cell *matHeaderCellDef>Break</th><td mat-cell *matCellDef="let p">{{p.breakPlan ? 'Yes' : 'No'}}</td></ng-container>
+    <ng-container matColumnDef="down"><th mat-header-cell *matHeaderCellDef>Down</th><td mat-cell *matCellDef="let p">GBP {{p.downPayment|number:'1.0-0'}}</td></ng-container>
+    <ng-container matColumnDef="monthly"><th mat-header-cell *matHeaderCellDef>Monthly</th><td mat-cell *matCellDef="let p">GBP {{p.monthlyPayment|number:'1.0-0'}}</td></ng-container>
+    <ng-container matColumnDef="total"><th mat-header-cell *matHeaderCellDef>Total</th><td mat-cell *matCellDef="let p">GBP {{p.totalPlanCost|number:'1.0-0'}}</td></ng-container>
+    <ng-container matColumnDef="rate"><th mat-header-cell *matHeaderCellDef>p/kWh</th><td mat-cell *matCellDef="let p">{{p.effectivePencePerKwh|number:'1.1-1'}}p</td></ng-container>
+    <ng-container matColumnDef="saving"><th mat-header-cell *matHeaderCellDef>Save/mth</th><td mat-cell *matCellDef="let p">GBP {{p.monthlySaving|number:'1.0-0'}}</td></ng-container>
+    <ng-container matColumnDef="solar"><th mat-header-cell *matHeaderCellDef>vs Solar</th><td mat-cell *matCellDef="let p">{{p.solarComparison}}</td></ng-container>
+    <tr mat-header-row *matHeaderRowDef="planCols; sticky: true"></tr>
+    <tr mat-row *matRowDef="let row; columns: planCols;"></tr>
+  </table>
+</div>

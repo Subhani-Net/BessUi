@@ -1,0 +1,274 @@
+<div class="app-container">
+  <!-- HEADER -->
+  <mat-card class="header-card">
+    <h1>SolarBeatingBESS</h1>
+    <p>BESS-Backed Electricity Annuity — Interactive Model Dashboard</p>
+  </mat-card>
+
+  <!-- LIVE METRICS -->
+  <div class="metrics-row" *ngIf="result">
+    <div class="metric-card">
+      <div class="metric-label">NPV / Customer</div>
+      <div class="metric-value" [class.positive]="result.npvPerCust >= 0" [class.negative]="result.npvPerCust < 0">
+        {{ fmtCurrency(result.npvPerCust) }}
+      </div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">NPV Portfolio</div>
+      <div class="metric-value" [class.positive]="result.npvTotal >= 0" [class.negative]="result.npvTotal < 0">
+        {{ fmtCurrency(result.npvTotal) }}
+      </div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Breakeven Price</div>
+      <div class="metric-value neutral">{{ fmtCurrency(bePrice) }}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Effective p/kWh</div>
+      <div class="metric-value neutral">{{ result.effectivePencePerKwh | number:'1.1-1' }}p</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">BESS / Customer</div>
+      <div class="metric-value neutral">{{ result.bessPerCust | number:'1.1-1' }} kWh</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">BESS Fleet</div>
+      <div class="metric-value neutral">{{ result.bessFleetMwh | number:'1.1-1' }} MWh</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Year 0 Float</div>
+      <div class="metric-value neutral">{{ fmtCurrency(result.year0Float) }}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">vs Solar Benchmark</div>
+      <div class="metric-value neutral">{{ result.solarCompare }}</div>
+    </div>
+  </div>
+
+  <!-- PARAMETERS -->
+  <mat-accordion>
+    <mat-expansion-panel [expanded]="true">
+      <mat-expansion-panel-header>
+        <mat-panel-title>Model Parameters</mat-panel-title>
+      </mat-expansion-panel-header>
+
+      <div class="param-grid">
+        <mat-card *ngFor="let group of paramGroups" class="param-group">
+          <mat-card-header>
+            <mat-card-title>{{ group.name }}</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="param-row" *ngFor="let key of group.keys">
+              <label>{{ paramLabels[key] || key }}</label>
+              <div class="param-controls">
+                <mat-slider [min]="getSliderMin(key)" [max]="getSliderMax(key)" [step]="getSliderStep(key)" [discrete]="true">
+                  <input matSliderThumb [(ngModel)]="params[key]" (valueChange)="onParamChange()">
+                </mat-slider>
+                <input type="number" class="param-input" [(ngModel)]="params[key]" (change)="onParamChange()"
+                  [step]="getSliderStep(key)">
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <div class="param-actions">
+        <button mat-raised-button color="warn" (click)="resetParams()">Reset Defaults</button>
+        <button mat-raised-button color="primary" (click)="compute()">Recalculate</button>
+      </div>
+    </mat-expansion-panel>
+  </mat-accordion>
+
+  <!-- TABBED SECTIONS -->
+  <mat-card class="tabs-card">
+    <mat-tab-group dynamicHeight (selectedIndexChange)="onTabChange($event)">
+      <mat-tab label="Summary Table">
+        <div class="tab-content">
+          <table mat-table [dataSource]="summaryResults" class="data-table">
+            <ng-container matColumnDef="tier">
+              <th mat-header-cell *matHeaderCellDef>Tier</th>
+              <td mat-cell *matCellDef="let r">{{ r.tierLabel }}</td>
+            </ng-container>
+            <ng-container matColumnDef="years">
+              <th mat-header-cell *matHeaderCellDef>Years</th>
+              <td mat-cell *matCellDef="let r">{{ r.projectLife }}</td>
+            </ng-container>
+            <ng-container matColumnDef="price">
+              <th mat-header-cell *matHeaderCellDef>Price</th>
+              <td mat-cell *matCellDef="let r">£{{ r.price | number:'1.0-0' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="rate">
+              <th mat-header-cell *matHeaderCellDef>p/kWh</th>
+              <td mat-cell *matCellDef="let r">{{ r.effectivePencePerKwh | number:'1.1-1' }}p</td>
+            </ng-container>
+            <ng-container matColumnDef="npvCust">
+              <th mat-header-cell *matHeaderCellDef>NPV/cust</th>
+              <td mat-cell *matCellDef="let r" [class.positive]="r.npvPerCust >= 0" [class.negative]="r.npvPerCust < 0">
+                {{ fmtCurrency(r.npvPerCust) }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="npvTotal">
+              <th mat-header-cell *matHeaderCellDef>NPV Total</th>
+              <td mat-cell *matCellDef="let r">{{ fmtCurrency(r.npvTotal) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="bess">
+              <th mat-header-cell *matHeaderCellDef>BESS/cust</th>
+              <td mat-cell *matCellDef="let r">{{ r.bessPerCust | number:'1.1-1' }} kWh</td>
+            </ng-container>
+            <ng-container matColumnDef="solar">
+              <th mat-header-cell *matHeaderCellDef>vs Solar</th>
+              <td mat-cell *matCellDef="let r">{{ r.solarCompare }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="summaryCols; sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: summaryCols;"></tr>
+          </table>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="All Scenarios">
+        <div class="tab-content">
+          <table mat-table [dataSource]="allScenarios" class="data-table">
+            <ng-container matColumnDef="tier">
+              <th mat-header-cell *matHeaderCellDef>Tier</th>
+              <td mat-cell *matCellDef="let r">{{ r.tierLabel }}</td>
+            </ng-container>
+            <ng-container matColumnDef="years">
+              <th mat-header-cell *matHeaderCellDef>Years</th>
+              <td mat-cell *matCellDef="let r">{{ r.projectLife }}</td>
+            </ng-container>
+            <ng-container matColumnDef="wacc">
+              <th mat-header-cell *matHeaderCellDef>WACC</th>
+              <td mat-cell *matCellDef="let r">{{ (r.discountRate*100) | number:'1.0-0' }}%</td>
+            </ng-container>
+            <ng-container matColumnDef="price">
+              <th mat-header-cell *matHeaderCellDef>Price</th>
+              <td mat-cell *matCellDef="let r">£{{ r.price | number:'1.0-0' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="rate">
+              <th mat-header-cell *matHeaderCellDef>p/kWh</th>
+              <td mat-cell *matCellDef="let r">{{ r.effectivePencePerKwh | number:'1.1-1' }}p</td>
+            </ng-container>
+            <ng-container matColumnDef="npvCust">
+              <th mat-header-cell *matHeaderCellDef>NPV/cust</th>
+              <td mat-cell *matCellDef="let r" [class.positive]="r.npvPerCust >= 0" [class.negative]="r.npvPerCust < 0">
+                {{ fmtCurrency(r.npvPerCust) }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="npvTotal">
+              <th mat-header-cell *matHeaderCellDef>NPV Total</th>
+              <td mat-cell *matCellDef="let r">{{ fmtCurrency(r.npvTotal) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="bess">
+              <th mat-header-cell *matHeaderCellDef>BESS/cust</th>
+              <td mat-cell *matCellDef="let r">{{ r.bessPerCust | number:'1.1-1' }} kWh</td>
+            </ng-container>
+            <ng-container matColumnDef="adeq">
+              <th mat-header-cell *matHeaderCellDef>Adeq</th>
+              <td mat-cell *matCellDef="let r">{{ (r.bessAdequacyPct*100) | number:'1.0-0' }}%</td>
+            </ng-container>
+            <ng-container matColumnDef="solar">
+              <th mat-header-cell *matHeaderCellDef>vs Solar</th>
+              <td mat-cell *matCellDef="let r">{{ r.solarCompare }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="allCols; sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: allCols;"></tr>
+          </table>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Sensitivity" (click)="runSensitivity()">
+        <div class="tab-content">
+          <div class="sens-controls">
+            <mat-form-field appearance="outline">
+              <mat-label>Variable</mat-label>
+              <mat-select [(ngModel)]="sensVariable" (selectionChange)="runSensitivity()">
+                <mat-option value="Utilization">Utilization Rate</mat-option>
+                <mat-option value="PPA">PPA Price (£/MWh)</mat-option>
+                <mat-option value="BessCapEx">BESS CapEx (£/kWh)</mat-option>
+                <mat-option value="CAC">CAC (£/customer)</mat-option>
+                <mat-option value="Ancillary">Ancillary Rev (£/kWh BESS)</mat-option>
+                <mat-option value="Price">Customer Price (£)</mat-option>
+                <mat-option value="DiscountRate">Discount Rate</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <button mat-raised-button color="primary" (click)="runSensitivity()">Run Sensitivity</button>
+          </div>
+
+          <div class="chart-container" *ngIf="sensResults.length > 0">
+            <canvas #sensChart></canvas>
+          </div>
+
+          <table mat-table [dataSource]="sensResults" class="data-table" *ngIf="sensResults.length > 0">
+            <ng-container matColumnDef="label">
+              <th mat-header-cell *matHeaderCellDef>{{ sensVariable }}</th>
+              <td mat-cell *matCellDef="let r; let i = index">{{ sensLabels[i] }}</td>
+            </ng-container>
+            <ng-container matColumnDef="npvCust">
+              <th mat-header-cell *matHeaderCellDef>NPV/cust</th>
+              <td mat-cell *matCellDef="let r" [class.positive]="r.npvPerCust >= 0" [class.negative]="r.npvPerCust < 0">
+                {{ fmtCurrency(r.npvPerCust) }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="npvTotal">
+              <th mat-header-cell *matHeaderCellDef>NPV Total</th>
+              <td mat-cell *matCellDef="let r">{{ fmtCurrency(r.npvTotal) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="rate">
+              <th mat-header-cell *matHeaderCellDef>p/kWh</th>
+              <td mat-cell *matCellDef="let r">{{ r.effectivePencePerKwh | number:'1.1-1' }}p</td>
+            </ng-container>
+            <ng-container matColumnDef="bess">
+              <th mat-header-cell *matHeaderCellDef>BESS/cust</th>
+              <td mat-cell *matCellDef="let r">{{ r.bessPerCust | number:'1.1-1' }} kWh</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="['label','npvCust','npvTotal','rate','bess']; sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['label','npvCust','npvTotal','rate','bess'];"></tr>
+          </table>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Cash Flow">
+        <div class="tab-content">
+          <div class="sens-controls">
+            <mat-form-field appearance="outline">
+              <mat-label>Select Scenario</mat-label>
+              <mat-select [(ngModel)]="cfSelectedId" (selectionChange)="selectCashFlow(cfSelectedId)">
+                <mat-option *ngFor="let s of allScenarios; let i = index" [value]="i">
+                  {{ s.tierLabel }} | {{ s.projectLife }}yr | {{ (s.discountRate*100) | number:'1.0-0' }}% | £{{ s.price | number:'1.0-0' }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="chart-container" *ngIf="cfResults.length > 0">
+            <canvas #cfChart></canvas>
+          </div>
+
+          <table mat-table [dataSource]="cfResults[0]?.annualDetails || []" class="data-table" *ngIf="cfResults.length > 0">
+            <ng-container matColumnDef="year">
+              <th mat-header-cell *matHeaderCellDef>Year</th>
+              <td mat-cell *matCellDef="let d">{{ d.year }}</td>
+            </ng-container>
+            <ng-container matColumnDef="net">
+              <th mat-header-cell *matHeaderCellDef>Net CF</th>
+              <td mat-cell *matCellDef="let d">{{ fmtCurrency(d.netCashFlow) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="costs">
+              <th mat-header-cell *matHeaderCellDef>Costs</th>
+              <td mat-cell *matCellDef="let d">{{ fmtCurrency(d.totalCost + d.augment) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="ancillary">
+              <th mat-header-cell *matHeaderCellDef>Ancillary + Res</th>
+              <td mat-cell *matCellDef="let d">{{ fmtCurrency(d.ancillary + d.overageRev + d.residual) }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="cfCols; sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: cfCols;"></tr>
+          </table>
+        </div>
+      </mat-tab>
+
+      <!-- CONSUMER — Customer-Facing Plan Calculator -->
+
+    </mat-tab-group>
+  </mat-card>
+</div>

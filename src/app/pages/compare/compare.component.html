@@ -1,0 +1,86 @@
+<div class="app-container">
+  <mat-card class="header-card">
+    <h1>Solar Comparison Engine</h1>
+    <p>Enter your usage — see a data-backed comparison between standard tariff, rooftop solar, and our plan</p>
+  </mat-card>
+
+  <div class="compare-input-row" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:20px;padding:16px;background:#1a1c26;border-radius:8px;">
+    <div><label style="display:block;color:#8b8fa3;font-size:13px;margin-bottom:4px;">Your Annual Usage (kWh)</label>
+      <mat-slider [min]="1500" [max]="12000" [step]="100" [discrete]="true"><input matSliderThumb [(ngModel)]="comparisonReq.annualKwh" (valueChange)="onUsageChange()"></mat-slider>
+      <input type="number" style="width:90px;text-align:center;background:#14161f;border:1px solid #2a2d3a;color:#e4e6eb;padding:6px 10px;border-radius:6px;font-size:16px;font-weight:600;" [(ngModel)]="comparisonReq.annualKwh" (change)="onUsageChange()" step="100">
+    </div>
+    <div><label style="display:block;color:#8b8fa3;font-size:13px;margin-bottom:4px;">Current Tariff (p/kWh)</label>
+      <mat-slider [min]="10" [max]="45" [step]="1" [discrete]="true"><input matSliderThumb [(ngModel)]="comparisonReq.currentTariffPence" (valueChange)="onUsageChange()"></mat-slider>
+      <input type="number" style="width:70px;text-align:center;background:#14161f;border:1px solid #2a2d3a;color:#e4e6eb;padding:6px 10px;border-radius:6px;font-size:16px;font-weight:600;" [(ngModel)]="comparisonReq.currentTariffPence" (change)="onUsageChange()" step="1">
+    </div>
+  </div>
+
+  <div class="compare-cards" *ngIf="comparisonResult" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px;">
+
+    <div class="cc" style="background:#1a1c26;border-radius:10px;overflow:hidden;border:1px solid #2a2d3a;">
+      <div style="padding:12px 16px;font-size:15px;font-weight:700;background:#14161f;color:#e4e6eb;">Do Nothing</div>
+      <div style="padding:14px 16px;">
+        <div style="font-size:26px;font-weight:700;color:#e4e6eb;margin-bottom:2px;">GBP {{comparisonResult.currentTariff.monthlyCost|number:'1.0-0'}}<small style="font-size:13px;color:#8b8fa3;font-weight:400;">/month</small></div>
+        <div style="color:#8b8fa3;font-size:14px;margin-bottom:8px;">{{comparisonResult.currentTariff.pencePerKwh|number:'1.1-1'}}p/kWh</div>
+        <div style="color:#ffab00;font-size:13px;font-weight:600;margin-bottom:12px;">25yr: GBP {{comparisonResult.currentTariff.twentyFiveYearCost|number:'1.0-0'}}</div>
+        <div style="font-size:12px;padding:3px 0;color:#8b8fa3;">No upfront cost</div>
+        <div style="font-size:12px;color:#ff5252;">- Exposed to market increases</div>
+      </div>
+    </div>
+
+    <div class="cc" style="background:#1a1c26;border-radius:10px;overflow:hidden;border:1px solid #ffab00;">
+      <div style="padding:12px 16px;font-size:15px;font-weight:700;background:#332b0d;color:#ffab00;">Rooftop Solar</div>
+      <div style="padding:14px 16px;">
+        <div style="font-size:26px;font-weight:700;color:#e4e6eb;margin-bottom:2px;">GBP {{comparisonResult.solar.amortisedMonthlyCost|number:'1.0-0'}}<small style="font-size:13px;color:#8b8fa3;font-weight:400;">/month</small></div>
+        <div style="color:#8b8fa3;font-size:14px;margin-bottom:8px;">{{comparisonResult.solar.effectivePencePerKwh|number:'1.1-1'}}p/kWh effective</div>
+        <div style="color:#ffab00;font-size:13px;font-weight:600;margin-bottom:12px;">25yr: GBP {{comparisonResult.solar.twentyFiveYearTotalCost|number:'1.0-0'}}</div>
+        <div style="padding:10px;background:#14161f;border-radius:6px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#8b8fa3;padding:2px 0;"><span>System</span><span style="color:#e4e6eb;">{{comparisonResult.solar.recommendedKwp|number:'1.1-1'}} kWp + {{comparisonResult.solar.recommendedBatteryKwh|number:'1.1-1'}} kWh</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#8b8fa3;padding:2px 0;"><span>Panels</span><span style="color:#e4e6eb;">{{comparisonResult.solar.panelCount}}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#8b8fa3;padding:2px 0;"><span>Generation</span><span style="color:#e4e6eb;">{{comparisonResult.solar.annualGenerationKwh|number:'1.0-0'}} kWh/yr</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#8b8fa3;padding:2px 0;"><span>Self-consumed</span><span style="color:#e4e6eb;">{{comparisonResult.solar.selfConsumedKwh|number:'1.0-0'}} kWh/yr ({{(comparisonResult.solar.selfConsumptionPct*100)|number:'1.0-0'}}%)</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#8b8fa3;padding:2px 0;"><span>Grid import</span><span style="color:#e4e6eb;">{{comparisonResult.solar.annualGridImport|number:'1.0-0'}} kWh/yr</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#8b8fa3;padding:2px 0;"><span>SEG income</span><span style="color:#e4e6eb;">GBP {{comparisonResult.solar.segIncomePerYear|number:'1.0-0'}}/yr</span></div>
+        </div>
+        <div style="font-size:11px;color:#ff5252;padding:2px 0;">Hardware: GBP {{comparisonResult.solar.systemCostMid|number:'1.0-0'}}</div>
+        <div style="font-size:11px;color:#ff5252;padding:2px 0;">Inverter (Yr 12): GBP {{comparisonResult.solar.inverterReplacementYr12|number:'1.0-0'}}</div>
+        <div style="font-size:11px;color:#ff5252;padding:2px 0;">Battery (Yr 10): GBP {{comparisonResult.solar.batteryReplacementYr10|number:'1.0-0'}}</div>
+        <div style="font-size:12px;color:#ff5252;padding:3px 0;">- {{comparisonResult.solar.winterDropNote}}</div>
+        <div style="font-size:12px;color:#ff5252;padding:3px 0;">- Needs roof. Not for renters/flats</div>
+        <div style="font-size:12px;color:#ff5252;padding:3px 0;">- Maintenance your problem</div>
+        <div style="font-size:12px;color:#ff5252;padding:3px 0;">- Lost if you move house</div>
+        <div (click)="showSolarSources=!showSolarSources" style="font-size:11px;color:#4f8cff;cursor:pointer;margin-top:8px;">{{showSolarSources ? 'Hide' : 'Show'}} industry sources</div>
+        <div *ngIf="showSolarSources" style="margin-top:8px;padding:8px 10px;background:#14161f;border-radius:6px;">
+          <div *ngFor="let s of comparisonResult.solar.sources" style="font-size:10px;color:#8b8fa3;padding:1px 0;">{{s}}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cc" style="background:#1a1c26;border-radius:10px;overflow:hidden;border:1px solid #00c853;">
+      <div style="padding:12px 16px;font-size:15px;font-weight:700;background:#0d3320;color:#00c853;display:flex;justify-content:space-between;align-items:center;">Our Plan <span style="font-size:11px;padding:2px 8px;background:rgba(255,255,255,0.1);border-radius:10px;">{{comparisonResult.bessAnnuity.recommendedTier}} - {{comparisonResult.bessAnnuity.recommendedDuration}}yr</span></div>
+      <div style="padding:14px 16px;">
+        <div style="font-size:26px;font-weight:700;color:#e4e6eb;margin-bottom:2px;">GBP {{comparisonResult.bessAnnuity.downPayment|number:'1.0-0'}}<small style="font-size:13px;color:#8b8fa3;font-weight:400;"> down + GBP {{comparisonResult.bessAnnuity.monthlyPayment|number:'1.0-0'}}/month</small></div>
+        <div style="color:#8b8fa3;font-size:14px;margin-bottom:8px;">{{comparisonResult.bessAnnuity.effectivePencePerKwh|number:'1.1-1'}}p/kWh effective</div>
+        <div style="color:#00c853;font-size:13px;font-weight:600;margin-bottom:12px;">25yr: GBP {{comparisonResult.bessAnnuity.twentyFiveYearCost|number:'1.0-0'}}</div>
+        <div style="padding:10px;background:#14161f;border-radius:6px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#8b8fa3;padding:2px 0;"><span>Tier</span><span style="color:#e4e6eb;">{{comparisonResult.bessAnnuity.recommendedTier}} - {{comparisonResult.bessAnnuity.allocationKwh|number:'1.0-0'}} kWh/yr</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#8b8fa3;padding:2px 0;"><span>Total plan</span><span style="color:#e4e6eb;">GBP {{comparisonResult.bessAnnuity.totalPlanCost|number:'1.0-0'}}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;"><span>You save</span><span style="color:#00c853;">GBP {{comparisonResult.bessAnnuity.monthlySaving|number:'1.0-0'}}/month</span></div>
+        </div>
+        <div style="font-size:12px;color:#00c853;padding:3px 0;">+ {{comparisonResult.bessAnnuity.noRoofRequired}}</div>
+        <div style="font-size:12px;color:#00c853;padding:3px 0;">+ {{comparisonResult.bessAnnuity.noMaintenance}}</div>
+        <div style="font-size:12px;color:#00c853;padding:3px 0;">+ {{comparisonResult.bessAnnuity.portable}}</div>
+        <div style="font-size:12px;color:#00c853;padding:3px 0;">+ {{comparisonResult.bessAnnuity.breakWindowsNote}}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="verdict-banner" *ngIf="comparisonResult" [ngStyle]="{'background':comparisonResult.verdict.winner.includes('BESS')?'linear-gradient(135deg,#0d3320,#1a4a2e)':'linear-gradient(135deg,#332b0d,#4a3e1a)'}" style="padding:20px 24px;border-radius:10px;text-align:center;border:1px solid {{comparisonResult.verdict.winner.includes('BESS')?'#00c853':'#ffab00'}};">
+    <div style="font-size:12px;color:#8b8fa3;text-transform:uppercase;letter-spacing:1px;">Verdict</div>
+    <div style="font-size:22px;font-weight:700;color:#e4e6eb;margin:4px 0 8px;">{{comparisonResult.verdict.winner}}</div>
+    <div style="font-size:14px;color:#00c853;">
+      <div>{{comparisonResult.verdict.savingsVsSolarFormatted}}</div>
+      <div>{{comparisonResult.verdict.savingsVsStayAsIsFormatted}}</div>
+    </div>
+  </div>
+</div>
